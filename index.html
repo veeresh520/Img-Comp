@@ -127,6 +127,12 @@ button{font:inherit;cursor:pointer;border:0}
 #modal li{counter-increment:n;display:flex;gap:12px;align-items:flex-start;margin:0 0 11px;font-size:14.5px;line-height:1.4}
 #modal li::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:var(--pinkSoft);color:#d6457a;font-weight:800;display:grid;place-items:center;font-size:13px}
 .hint{font-size:12px;color:var(--mut);margin:8px 2px 0;line-height:1.45}
+.wabub{background:#202c33;border-radius:14px;padding:8px;margin:14px 0 4px;color:#e9edef;max-width:330px}
+.wabub .f{display:flex;align-items:center;gap:12px;background:#1a2329;border-radius:10px;padding:10px 12px}
+.wabub .ico{width:38px;height:46px;border-radius:7px;background:#6b7a84;display:grid;place-items:center;font-weight:800;font-size:11px;color:#fff;flex:none;font-family:system-ui}
+.wabub b{display:block;font-size:16px;font-weight:600;word-break:break-all}
+.wabub small{color:#8696a0;font-size:13px}
+.wabub .tm{text-align:right;color:#8696a0;font-size:11px;padding:4px 4px 0}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--cocoa);color:#fff;padding:11px 18px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -225,8 +231,8 @@ button{font:inherit;cursor:pointer;border:0}
       <label class="t"><svg class="i"><use href="#i-edit"/></svg>Edit image name<span class="free">FREE</span></label>
       <div class="namebox"><input type="text" id="nameEdit" maxlength="40" autocomplete="off" spellcheck="false" style="all:unset;flex:1;min-width:0;padding:13px 0;font:700 16px ui-monospace,Menlo,monospace;color:var(--cocoa)"><em>.jpg</em></div>
       <div style="height:14px"></div>
-      <button class="btn wa" id="sharePhoto"><svg class="i"><use href="#i-wa"/></svg>Send as .jpg file on WhatsApp</button>
-      <p class="hint">Keeps the file name (e.g. 3VC25CS007.jpg) and the exact size, like your mentor asked.</p>
+      <button class="btn wa" id="sharePhoto"><svg class="i"><use href="#i-wa"/></svg>Save &amp; send as .jpg file</button>
+      <p class="hint">Shows up in WhatsApp as a file with the name and size, like your mentor asked.</p>
       <div style="height:8px"></div>
       <button class="btn ghost" id="sharePhotoImg"><svg class="i"><use href="#i-img"/></svg>Send as normal photo</button>
       <p class="hint">WhatsApp may rename and recompress normal photos.</p>
@@ -253,14 +259,17 @@ button{font:inherit;cursor:pointer;border:0}
 </div>
 
 <div id="modal" class="hide" onclick="if(event.target===this)this.classList.add('hide')"><div class="sheet">
-  <h3>Saved as <span class="fname" id="mName">USN.jpg</span></h3>
-  <div class="sub">Send it as a file so WhatsApp keeps the name and size.</div>
+  <h3>Saved. Now send it as a file</h3>
+  <div class="sub">It will look like this in the chat:</div>
+  <div class="wabub"><div class="f"><div class="ico">JPG</div><div><b id="mName">USN.jpg</b><small id="mSize">38 kB &bull; JPG</small></div></div><div class="tm">now</div></div>
   <ol>
     <li>Open WhatsApp and the chat (e.g. your mentor group)</li>
     <li>Tap the <b>paperclip</b> &rarr; <b>Document</b></li>
     <li>Choose <b id="mName2">USN.jpg</b> from Downloads</li>
   </ol>
   <button class="btn wa" id="openWa"><svg class="i"><use href="#i-wa"/></svg>Open WhatsApp</button>
+  <div style="height:10px"></div>
+  <button class="btn berry" id="quickShare"><svg class="i"><use href="#i-share"/></svg>Try quick share instead</button>
   <div style="height:10px"></div>
   <button class="btn ghost" onclick="document.getElementById('modal').classList.add('hide')">Close</button>
 </div></div>
@@ -475,16 +484,21 @@ $('shareApp').onclick = async () => {
   window.open('https://wa.me/?text='+encodeURIComponent(data.text+' '+data.url),'_blank');
 };
 $('sharePhotoImg').onclick = () => share(outBlob, curName(), 'image/jpeg', `My photo ${curName().replace('.jpg','')} (${kbFmt(outBlob.size)})`);
-$('sharePhoto').onclick = async () => {
+function openFileGuide(){
   const name = curName();
-  // octet-stream makes WhatsApp treat it as a document (keeps name + size) where the browser allows it
-  try{
-    const f = new File([outBlob], name, {type:'application/octet-stream'});
-    if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; }
-  }catch(e){ if(e.name==='AbortError') return; }
   download(outBlob, name);
   $('mName').textContent = name; $('mName2').textContent = name;
+  $('mSize').innerHTML = Math.round(outBlob.size/1000) + ' kB &bull; JPG';
   $('modal').classList.remove('hide');
+}
+$('sharePhoto').onclick = openFileGuide;
+$('quickShare').onclick = async () => {
+  // some phones let WhatsApp take it as a document straight from the share sheet
+  try{
+    const f = new File([outBlob], curName(), {type:'application/octet-stream'});
+    if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; }
+  }catch(e){ if(e.name==='AbortError') return; }
+  toast('Not supported on this phone. Use the steps above.');
 };
 $('openWa').onclick = () => window.open('https://wa.me/?text='+encodeURIComponent(`${curName()} (${kbFmt(outBlob.size)})`),'_blank');
 $('dlPhoto').onclick   = () => download(outBlob, curName());
