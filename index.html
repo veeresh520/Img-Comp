@@ -120,6 +120,13 @@ button{font:inherit;cursor:pointer;border:0}
 .namebox input{flex:1;min-width:0;border:0;outline:0;background:none;padding:13px 0;font:700 16px ui-monospace,Menlo,monospace;color:var(--cocoa)}
 .namebox em{font-style:normal;font-weight:800;color:var(--mut);font-family:ui-monospace,Menlo,monospace}
 .free{font-size:10px;font-weight:800;background:var(--mint);color:#17694c;padding:3px 8px;border-radius:99px;letter-spacing:.05em;margin-left:auto}
+#modal{position:fixed;inset:0;background:#4a324855;backdrop-filter:blur(4px);display:grid;place-items:end center;z-index:10;padding:16px}
+#modal .sheet{background:#fff;border-radius:26px;padding:22px;max-width:520px;width:100%;box-shadow:0 20px 60px #4a324844;animation:f .3s ease both}
+#modal h3{margin:0 0 4px;font-size:20px}
+#modal ol{margin:14px 0 18px;padding:0;list-style:none;counter-reset:n}
+#modal li{counter-increment:n;display:flex;gap:12px;align-items:flex-start;margin:0 0 11px;font-size:14.5px;line-height:1.4}
+#modal li::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:var(--pinkSoft);color:#d6457a;font-weight:800;display:grid;place-items:center;font-size:13px}
+.hint{font-size:12px;color:var(--mut);margin:8px 2px 0;line-height:1.45}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--cocoa);color:#fff;padding:11px 18px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:9}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -218,7 +225,11 @@ button{font:inherit;cursor:pointer;border:0}
       <label class="t"><svg class="i"><use href="#i-edit"/></svg>Edit image name<span class="free">FREE</span></label>
       <div class="namebox"><input type="text" id="nameEdit" maxlength="40" autocomplete="off" spellcheck="false" style="all:unset;flex:1;min-width:0;padding:13px 0;font:700 16px ui-monospace,Menlo,monospace;color:var(--cocoa)"><em>.jpg</em></div>
       <div style="height:14px"></div>
-      <button class="btn wa" id="sharePhoto"><svg class="i"><use href="#i-wa"/></svg>Send image to WhatsApp</button>
+      <button class="btn wa" id="sharePhoto"><svg class="i"><use href="#i-wa"/></svg>Send as .jpg file on WhatsApp</button>
+      <p class="hint">Keeps the file name (e.g. 3VC25CS007.jpg) and the exact size, like your mentor asked.</p>
+      <div style="height:8px"></div>
+      <button class="btn ghost" id="sharePhotoImg"><svg class="i"><use href="#i-img"/></svg>Send as normal photo</button>
+      <p class="hint">WhatsApp may rename and recompress normal photos.</p>
     </div>
 
     <div class="card fade">
@@ -241,6 +252,18 @@ button{font:inherit;cursor:pointer;border:0}
   <p class="note"><span><svg class="i"><use href="#i-lock"/></svg>Your photo never leaves your device. Everything runs in your browser.</span><span>Made with Img-Comp</span></p>
 </div>
 
+<div id="modal" class="hide" onclick="if(event.target===this)this.classList.add('hide')"><div class="sheet">
+  <h3>Saved as <span class="fname" id="mName">USN.jpg</span></h3>
+  <div class="sub">Send it as a file so WhatsApp keeps the name and size.</div>
+  <ol>
+    <li>Open WhatsApp and the chat (e.g. your mentor group)</li>
+    <li>Tap the <b>paperclip</b> &rarr; <b>Document</b></li>
+    <li>Choose <b id="mName2">USN.jpg</b> from Downloads</li>
+  </ol>
+  <button class="btn wa" id="openWa"><svg class="i"><use href="#i-wa"/></svg>Open WhatsApp</button>
+  <div style="height:10px"></div>
+  <button class="btn ghost" onclick="document.getElementById('modal').classList.add('hide')">Close</button>
+</div></div>
 <div id="toast"></div>
 <script>
 const $ = id => document.getElementById(id);
@@ -451,7 +474,19 @@ $('shareApp').onclick = async () => {
   try{ await navigator.clipboard.writeText(data.url); toast('Link copied'); }catch(e){}
   window.open('https://wa.me/?text='+encodeURIComponent(data.text+' '+data.url),'_blank');
 };
-$('sharePhoto').onclick = () => share(outBlob, curName(), 'image/jpeg', `My photo ${curName().replace('.jpg','')} (${kbFmt(outBlob.size)})`);
+$('sharePhotoImg').onclick = () => share(outBlob, curName(), 'image/jpeg', `My photo ${curName().replace('.jpg','')} (${kbFmt(outBlob.size)})`);
+$('sharePhoto').onclick = async () => {
+  const name = curName();
+  // octet-stream makes WhatsApp treat it as a document (keeps name + size) where the browser allows it
+  try{
+    const f = new File([outBlob], name, {type:'application/octet-stream'});
+    if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; }
+  }catch(e){ if(e.name==='AbortError') return; }
+  download(outBlob, name);
+  $('mName').textContent = name; $('mName2').textContent = name;
+  $('modal').classList.remove('hide');
+};
+$('openWa').onclick = () => window.open('https://wa.me/?text='+encodeURIComponent(`${curName()} (${kbFmt(outBlob.size)})`),'_blank');
 $('dlPhoto').onclick   = () => download(outBlob, curName());
 $('shareCard').onclick = () => share(cardBlob, curName().replace('.jpg','')+'-card.png', 'image/png', `Photo ready: ${curName()} · ${kbFmt(outBlob.size)}`);
 $('dlCard').onclick    = () => download(cardBlob, curName().replace('.jpg','')+'-card.png');
