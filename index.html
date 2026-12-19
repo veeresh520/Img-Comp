@@ -8,14 +8,13 @@
 <meta name="theme-color" content="#fff5ee">
 <meta property="og:title" content="Image Compressor">
 <meta property="og:site_name" content="Img-Comp">
-<meta property="og:url" content="https://img-comp-1hhho.vercel.app/">
-<meta property="og:image" content="https://img-comp-1hhho.vercel.app/og-image.jpg">
+<meta property="og:image" content="https://img-comp-1hho.vercel.app/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Image Compressor: photo under 50 KB with blue background">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://img-comp-1hhho.vercel.app/og-image.jpg">
+<meta name="twitter:image" content="https://img-comp-1hho.vercel.app/og-image.jpg">
 <meta property="og:description" content="Photo under 50 KB, blue background, USN name. Free and private.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M20 34h24L32 60z' fill='%23e8b36a'/%3E%3Ccircle cx='32' cy='24' r='14' fill='%23ff8fb1'/%3E%3Ccircle cx='26' cy='20' r='4' fill='%23ffffff88'/%3E%3C/svg%3E">
@@ -447,9 +446,9 @@ $('nameEdit').addEventListener('input', e => {
 
 /* share the app itself */
 $('shareApp').onclick = async () => {
-  const data = {title:'Image Compressor', text:'Image Compressor: make your photo under 50 KB with a blue background.', url:location.href};
+  const data = {title:'Image Compressor', text:'Image Compressor: make your photo under 50 KB with a blue background.', url:location.origin+'/?v=3'};
   if(navigator.share){ try{ await navigator.share(data); return; }catch(e){ if(e.name==='AbortError') return; } }
-  try{ await navigator.clipboard.writeText(location.href); toast('Link copied'); }catch(e){}
+  try{ await navigator.clipboard.writeText(data.url); toast('Link copied'); }catch(e){}
   window.open('https://wa.me/?text='+encodeURIComponent(data.text+' '+data.url),'_blank');
 };
 $('sharePhoto').onclick = () => share(outBlob, curName(), 'image/jpeg', `My photo ${curName().replace('.jpg','')} (${kbFmt(outBlob.size)})`);
