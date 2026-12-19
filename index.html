@@ -79,18 +79,6 @@ button{font:inherit;cursor:pointer;border:0}
 @keyframes s{to{transform:rotate(360deg)}}
 .fade{animation:f .4s ease both}
 @keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-#modal{position:fixed;inset:0;background:#4a324855;backdrop-filter:blur(4px);display:grid;place-items:end center;z-index:10;padding:16px}
-#modal .sheet{background:#fff;border-radius:26px;padding:22px;max-width:520px;width:100%;box-shadow:0 20px 60px #4a324844;animation:f .3s ease both}
-#modal h3{margin:0 0 4px;font-size:20px}
-#modal ol{margin:14px 0 18px;padding:0;list-style:none;counter-reset:n}
-#modal li{counter-increment:n;display:flex;gap:12px;align-items:flex-start;margin:0 0 11px;font-size:14.5px;line-height:1.4}
-#modal li::before{content:counter(n);flex:none;width:26px;height:26px;border-radius:50%;background:var(--pinkSoft);color:#d6457a;font-weight:800;display:grid;place-items:center;font-size:13px}
-.wabub{background:#202c33;border-radius:14px;padding:8px;margin:14px 0 4px;color:#e9edef;max-width:330px}
-.wabub .f{display:flex;align-items:center;gap:12px;background:#1a2329;border-radius:10px;padding:10px 12px}
-.wabub .ico{width:38px;height:46px;border-radius:7px;background:#6b7a84;display:grid;place-items:center;font-weight:800;font-size:11px;color:#fff;flex:none}
-.wabub b{display:block;font-size:16px;font-weight:600;word-break:break-all}
-.wabub small{color:#8696a0;font-size:13px}
-.wabub .tm{text-align:right;color:#8696a0;font-size:11px;padding:4px 4px 0}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--cocoa);color:#fff;padding:11px 18px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:20}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -170,9 +158,6 @@ button{font:inherit;cursor:pointer;border:0}
       </div>
     </div>
     <div class="card fade">
-      <button class="btn wa" id="sendFile"><svg class="i"><use href="#i-wa"/></svg>Save &amp; send as .jpg file</button>
-      <p class="hint">Shows up in WhatsApp as a file with your USN name and size, like your mentor asked.</p>
-      <div style="height:10px"></div>
       <button class="btn berry" id="dlPhoto"><svg class="i"><use href="#i-dl"/></svg>Download</button>
       <div style="height:10px"></div>
       <button class="btn ghost" id="again"><svg class="i"><use href="#i-redo"/></svg>Start over</button>
@@ -182,20 +167,6 @@ button{font:inherit;cursor:pointer;border:0}
   <p class="note"><svg class="i"><use href="#i-lock"/></svg>Your photo never leaves your device.</p>
 </div>
 
-<div id="modal" class="hide" onclick="if(event.target===this)this.classList.add('hide')"><div class="sheet">
-  <h3>Saved. Now send it as a file</h3>
-  <div class="sub" style="margin:0">It will look like this in the chat:</div>
-  <div class="wabub"><div class="f"><div class="ico">JPG</div><div><b id="mName">USN.jpg</b><small id="mSize"></small></div></div><div class="tm">now</div></div>
-  <ol>
-    <li>Open WhatsApp and the chat (e.g. your mentor group)</li>
-    <li>Tap the <b>paperclip</b> &rarr; <b>Document</b></li>
-    <li>Choose <b id="mName2">USN.jpg</b> from Downloads</li>
-  </ol>
-  <button class="btn wa" id="openWa"><svg class="i"><use href="#i-wa"/></svg>Open WhatsApp</button>
-  <p class="hint" style="text-align:center">This only opens WhatsApp. You attach the file in step 2 and 3.</p>
-  <div style="height:10px"></div>
-  <button class="btn ghost" onclick="document.getElementById('modal').classList.add('hide')">Close</button>
-</div></div>
 <div id="toast"></div>
 
 <script>
@@ -271,6 +242,7 @@ async function aiRemoveBg(file){
 }
 
 $('go').onclick = async () => {
+  if(!$('usn').value.trim()){ $('usn').focus(); return toast('Enter your USN first'); }
   const btn = $('go'); btn.disabled = true;
   try{
     let url = srcURL;
@@ -307,14 +279,6 @@ function download(blob, name){
 }
 const curName = () => $('outName').textContent;
 $('dlPhoto').onclick = () => download(outBlob, curName());
-$('sendFile').onclick = () => {
-  const name = curName();
-  download(outBlob, name);
-  $('mName').textContent = name; $('mName2').textContent = name;
-  $('mSize').innerHTML = Math.round(outBlob.size/1000) + ' kB &bull; JPG';
-  $('modal').classList.remove('hide');
-};
-$('openWa').onclick = () => { $('modal').classList.add('hide'); location.href = 'whatsapp://send'; };  // opens the app only; the file is attached by hand
 $('again').onclick = () => location.reload();
 
 /* ---------- share the app ---------- */
