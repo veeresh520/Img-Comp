@@ -103,6 +103,17 @@ button{font:inherit;cursor:pointer;border:0}
 @keyframes s{to{transform:rotate(360deg)}}
 .fade{animation:f .4s ease both}
 @keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hbtn{margin-left:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:14px;
+  background:#fff;border:2px solid var(--line);color:var(--cocoa);font-weight:800;font-size:13px;box-shadow:0 6px 16px #d9a2b522;flex:none}
+.hbtn:active{transform:scale(.96)}
+.hbtn svg{color:var(--pink2)}
+.namebox{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:0 14px;transition:.15s}
+.namebox:focus-within{border-color:var(--pink);box-shadow:0 0 0 4px #ff8fb133}
+.namebox input{flex:1;min-width:0;border:0;outline:0;background:none;padding:13px 0;font:700 16px ui-monospace,Menlo,monospace;color:var(--cocoa)}
+.namebox em{font-style:normal;font-weight:800;color:var(--mut);font-family:ui-monospace,Menlo,monospace}
+.free{font-size:10px;font-weight:800;background:var(--mint);color:#17694c;padding:3px 8px;border-radius:99px;letter-spacing:.05em;margin-left:auto}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--cocoa);color:#fff;padding:11px 18px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -113,6 +124,7 @@ button{font:inherit;cursor:pointer;border:0}
   <symbol id="i-pal" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.9 2-1.8 0-.9-.6-1.3-.6-2.1 0-.9.7-1.6 1.7-1.6H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></symbol>
   <symbol id="i-wand" viewBox="0 0 24 24"><path d="m5 19 9-9M14 10l-1.5-1.5M15 4v3M13.5 5.5h3M19 11v3M17.5 12.5h3M8 4v2M7 5h2"/><path d="m3.5 20.5 1-1"/></symbol>
   <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0"/><path d="m12 14 4-5"/><circle cx="12" cy="14" r="1.2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0 5-5m-5 5-5-5"/><path d="M4 18v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1"/></symbol>
@@ -129,7 +141,7 @@ button{font:inherit;cursor:pointer;border:0}
     <div class="logo">
       <svg viewBox="0 0 64 64"><path d="M20 34h24L32 61z" fill="#f0bb72"/><path d="M26 34l6 22M32 34v27M38 34l-6 22" stroke="#d99a4e" stroke-width="1.6" fill="none"/><circle cx="32" cy="24" r="15" fill="#ff8fb1"/><path d="M18 26c3 4 7 5 14 5s11-1 14-5c0 6-6 10-14 10s-14-4-14-10Z" fill="#ff6f9c"/><circle cx="26" cy="18" r="4" fill="#fff" opacity=".55"/><circle cx="32" cy="8" r="3.6" fill="#ff3d6e"/></svg>
     </div>
-    <div>
+    <div style="min-width:0">
       <h1>Img<span>-Comp</span></h1>
       <div class="sub">Sweet, small photos for your college ID</div>
       <div class="chips">
@@ -138,6 +150,7 @@ button{font:inherit;cursor:pointer;border:0}
         <span class="chip"><svg class="i"><use href="#i-wa"/></svg>WhatsApp</span>
       </div>
     </div>
+    <button class="hbtn" id="shareApp" aria-label="Share this app"><svg class="i"><use href="#i-share"/></svg>Share app</button>
   </header>
 
   <!-- Upload -->
@@ -193,6 +206,11 @@ button{font:inherit;cursor:pointer;border:0}
         <span class="pill ok" id="pill"></span>
         <span class="fname" id="outName">USN.jpg</span>
       </div>
+      <div style="height:18px"></div>
+      <label class="t"><svg class="i"><use href="#i-edit"/></svg>Edit image name<span class="free">FREE</span></label>
+      <div class="namebox"><input type="text" id="nameEdit" maxlength="40" autocomplete="off" spellcheck="false" style="all:unset;flex:1;min-width:0;padding:13px 0;font:700 16px ui-monospace,Menlo,monospace;color:var(--cocoa)"><em>.jpg</em></div>
+      <div style="height:14px"></div>
+      <button class="btn wa" id="sharePhoto"><svg class="i"><use href="#i-wa"/></svg>Send image to WhatsApp</button>
     </div>
 
     <div class="card fade">
@@ -206,8 +224,6 @@ button{font:inherit;cursor:pointer;border:0}
     </div>
 
     <div class="card fade">
-      <button class="btn wa" id="sharePhoto"><svg class="i"><use href="#i-wa"/></svg>Send photo on WhatsApp</button>
-      <div style="height:10px"></div>
       <button class="btn berry" id="dlPhoto"><svg class="i"><use href="#i-dl"/></svg>Download <span id="dlName" style="font-family:ui-monospace,Menlo,monospace"></span></button>
       <div style="height:10px"></div>
       <button class="btn ghost" id="again"><svg class="i"><use href="#i-redo"/></svg>Start over</button>
@@ -217,10 +233,11 @@ button{font:inherit;cursor:pointer;border:0}
   <p class="note"><span><svg class="i"><use href="#i-lock"/></svg>Your photo never leaves your device. Everything runs in your browser.</span><span>Made with Img-Comp</span></p>
 </div>
 
+<div id="toast"></div>
 <script>
 const $ = id => document.getElementById(id);
 const ICON = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
-let srcFile = null, srcURL = null, outBlob = null, outURL = null, bg = '#1e5bd8', cardBlob = null;
+let lastMeta = {ok:true,limitKB:50}, srcFile = null, srcURL = null, outBlob = null, outURL = null, bg = '#1e5bd8', cardBlob = null;
 
 /* ---------- helpers ---------- */
 const kbFmt = b => (b/1000).toFixed(b < 10000 ? 1 : 0) + ' KB';
@@ -327,6 +344,7 @@ $('go').onclick = async () => {
     const pct = Math.max(0, Math.round((1 - outBlob.size/srcFile.size)*100));
     $('saved').innerHTML = srcFile.size > outBlob.size ? `Saved <b>${pct}%</b>` : '';
     $('outName').textContent = name; $('dlName').textContent = name;
+    lastMeta = {ok,limitKB}; $('nameEdit').value = name.replace('.jpg','');
     await drawCard(name, ok, limitKB);
     $('result').classList.remove('hide');
     $('result').scrollIntoView({behavior:'smooth'});
@@ -406,6 +424,25 @@ async function share(blob, name, type, text){
   window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
 }
 const curName = () => $('outName').textContent;
+const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2200); };
+
+/* edit name */
+let redrawT;
+$('nameEdit').addEventListener('input', e => {
+  const clean = e.target.value.replace(/[^A-Za-z0-9 _-]/g,'');
+  if(clean !== e.target.value) e.target.value = clean;
+  const name = (clean.trim() || 'PHOTO') + '.jpg';
+  $('outName').textContent = name; $('dlName').textContent = name;
+  clearTimeout(redrawT); redrawT = setTimeout(()=>drawCard(name, lastMeta.ok, lastMeta.limitKB), 250);
+});
+
+/* share the app itself */
+$('shareApp').onclick = async () => {
+  const data = {title:'Img-Comp', text:'Compress your photo under 50 KB with a blue background and share on WhatsApp:', url:location.href};
+  if(navigator.share){ try{ await navigator.share(data); return; }catch(e){ if(e.name==='AbortError') return; } }
+  try{ await navigator.clipboard.writeText(location.href); toast('Link copied'); }catch(e){}
+  window.open('https://wa.me/?text='+encodeURIComponent(data.text+' '+data.url),'_blank');
+};
 $('sharePhoto').onclick = () => share(outBlob, curName(), 'image/jpeg', `My photo ${curName().replace('.jpg','')} (${kbFmt(outBlob.size)})`);
 $('dlPhoto').onclick   = () => download(outBlob, curName());
 $('shareCard').onclick = () => share(cardBlob, curName().replace('.jpg','')+'-card.png', 'image/png', `Photo ready: ${curName()} · ${kbFmt(outBlob.size)}`);
